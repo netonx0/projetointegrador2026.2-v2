@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f8f3">
+  <meta name="description" content="Identifique plantas por foto e converse sobre cuidados com seu assistente de plantas com IA.">
+  <title>Assistente de Plantas com IA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./config.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <main id="auth-screen" class="auth-shell">
+    <section class="auth-visual" aria-label="Apresentação do assistente">
+      <div class="visual-top"><span class="brand-mark"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 27V15M16 19C7 19 5 12 5 6c7 0 13 2 13 10M16 16c0-8 5-12 12-13 1 8-2 13-12 16"/><path d="M8 24c2 2 5 3 8 3"/></svg></span><span class="visual-brand">Assistente de Plantas com IA</span><span class="brand-ai">IA BOTÂNICA</span></div>
+      <div class="visual-copy"><span class="eyebrow">NATUREZA, MAIS PERTO</span><h1>Descubra o que cresce ao seu redor.</h1><p>Uma foto abre caminho para identificar, cuidar e entender cada planta.</p></div>
+      <div class="plant-stage" aria-hidden="true">
+        <div class="plant-photo">
+          <div class="photo-grain"></div>
+          <svg class="hero-plant" viewBox="0 0 520 520" role="presentation">
+            <defs><linearGradient id="stem" x1="0" x2="1"><stop stop-color="#b8d98b"/><stop offset="1" stop-color="#e0efbd"/></linearGradient><linearGradient id="leaf" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#36754d"/><stop offset="1" stop-color="#9fce75"/></linearGradient></defs>
+            <path d="M257 500c-4-120 25-233 104-356" fill="none" stroke="url(#stem)" stroke-width="8" stroke-linecap="round"/>
+            <path d="M293 384c-90-7-157-60-173-154 95-5 159 36 173 154Z" fill="url(#leaf)"/><path d="M295 384 144 239" stroke="#c6e49b" stroke-opacity=".55" stroke-width="4"/>
+            <path d="M325 292c-2-96 48-164 135-183 13 94-20 160-135 183Z" fill="url(#leaf)"/><path d="m325 292 119-167" stroke="#c6e49b" stroke-opacity=".56" stroke-width="4"/>
+            <path d="M263 449c-75-24-113-78-103-151 75 20 115 63 103 151Z" fill="#6fa65e"/><path d="m263 449-82-123" stroke="#c6e49b" stroke-opacity=".48" stroke-width="4"/>
+            <g transform="translate(165 107)"><path d="M44 4c20 21 20 44 0 63C24 46 24 25 44 4Z" fill="#fff0b8"/><path d="M86 27c-5 28-22 42-48 42 5-26 22-41 48-42Z" fill="#fff8da"/><path d="M82 77c-25 12-47 7-62-14 24-12 46-7 62 14Z" fill="#ffe9a5"/><path d="M13 80c7-26 25-38 51-34-7 25-25 38-51 34Z" fill="#fff4ce"/><circle cx="49" cy="58" r="12" fill="#e9af55"/></g>
+          </svg>
+          <div class="scan-corner corner-a"></div><div class="scan-corner corner-b"></div><div class="scan-corner corner-c"></div><div class="scan-corner corner-d"></div>
+          <div class="photo-caption"><span class="scan-pulse"></span><span>LEITURA BOTÂNICA</span><span class="caption-line"></span><span>82%</span></div>
+        </div>
+        <div class="plant-result"><span class="result-thumb"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 28V17M16 20C7 20 6 13 6 7c7 0 12 2 12 10m-2-2c0-7 5-11 11-12 1 7-2 12-11 14"/></svg></span><span><small>IDENTIFICAÇÃO SUGERIDA</small><strong>Camomila · Matricaria</strong></span><span class="result-arrow">↗</span></div>
+        <span class="floating-note"><span>✦</span> Uma descoberta a cada foto</span>
+      </div>
+      <div class="visual-caption"><span>●</span> Ciência, cuidado e curiosidade em um só lugar.</div>
+    </section>
+    <section class="auth-panel">
+      <div class="auth-card">
+        <div class="auth-mobile-brand"><span class="brand-mark">🌱</span><span data-brand>Assistente de Plantas com IA</span></div>
+        <div class="auth-heading"><span class="eyebrow">BEM-VINDO AO SEU CANTINHO VERDE</span><h2 id="auth-title">Entre na sua conta</h2><p id="auth-subtitle">Continue suas descobertas sobre plantas.</p></div>
+        <div class="auth-tabs" role="tablist"><button id="tab-login" class="auth-tab active" type="button">Entrar</button><button id="tab-signup" class="auth-tab" type="button">Criar conta</button></div>
+        <form id="auth-form">
+          <label class="field" id="name-field" hidden><span>Nome</span><input id="full-name" type="text" autocomplete="name" placeholder="Como podemos chamar você?"></label>
+          <label class="field" id="phone-field" hidden><span>Telefone com DDD</span><input id="phone" type="tel" autocomplete="tel" placeholder="(11) 99999-9999" inputmode="tel" maxlength="16" aria-describedby="phone-help"><small id="phone-help" class="field-hint">Inclua o DDD, por exemplo (11) 99999-9999.</small></label>
+          <label class="field"><span>E-mail</span><input id="email" type="email" autocomplete="email" placeholder="voce@email.com" required></label>
+          <label class="field"><span>Senha</span><input id="password" type="password" autocomplete="current-password" minlength="8" placeholder="Mínimo de 8 caracteres" required></label>
+          <button id="auth-submit" class="button button-primary full-width" type="submit">Entrar <span aria-hidden="true">↗</span></button>
+          <p id="auth-message" class="form-message" role="status"></p>
+        </form>
+        <p class="auth-privacy">Ao continuar, suas conversas e fotos ficam na sua conta e podem ser excluídas por você.</p>
+      </div>
+    </section>
+  </main>
+
+  <main id="app-screen" class="app-shell" hidden>
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-brand"><span class="brand-mark">🌱</span><span data-brand>Assistente de Plantas com IA</span><button id="sidebar-close" class="icon-button sidebar-close" aria-label="Fechar menu">×</button></div>
+      <button id="new-chat" class="button new-chat"><span>＋</span> Nova conversa</button>
+      <div class="history-heading">SUAS CONVERSAS</div>
+      <nav id="conversation-list" class="conversation-list" aria-label="Conversas anteriores"></nav>
+      <div class="sidebar-bottom"><div class="user-card"><div id="user-avatar" class="avatar">V</div><div class="user-details"><strong id="user-name">Visitante</strong><span id="user-email"></span></div><button id="sign-out" class="icon-button" aria-label="Sair da conta" title="Sair">↪</button></div></div>
+    </aside>
+    <section class="chat-area">
+      <header class="topbar"><button id="sidebar-open" class="icon-button menu-toggle" aria-label="Abrir menu">☰</button><div class="topbar-title"><span class="online-dot"></span><span data-brand>Assistente de Plantas com IA</span></div><div class="topbar-note">Seu guia para o mundo das plantas</div></header>
+      <section id="welcome-view" class="welcome-view">
+        <div class="welcome-content"><span class="welcome-icon">🌿</span><p class="eyebrow">OLÁ, <span id="welcome-name">AMANTE DAS PLANTAS</span></p><h1>O que vamos descobrir<br>sobre a natureza hoje?</h1><p class="welcome-sub">Envie uma foto ou faça uma pergunta. Estou aqui para ajudar você a conhecer e cuidar das suas plantas.</p>
+          <div class="suggestion-grid"><button class="suggestion" data-prompt="Quero identificar uma planta pela foto."><span class="suggestion-icon">⌕</span><span><strong>Identificar uma planta</strong><small>Descubra o nome e as características</small></span><span class="suggestion-arrow">↗</span></button><button class="suggestion" data-prompt="Quais são os sinais mais comuns de doença em plantas e como cuidar delas? "><span class="suggestion-icon">♡</span><span><strong>Entender um problema</strong><small>Folhas, pragas e possíveis doenças</small></span><span class="suggestion-arrow">↗</span></button><button class="suggestion" data-prompt="Como devo cuidar de uma planta dentro de casa?"><span class="suggestion-icon">☼</span><span><strong>Aprender a cuidar</strong><small>Luz, água e rotina de cuidados</small></span><span class="suggestion-arrow">↗</span></button><button class="suggestion" data-prompt="Conte-me uma curiosidade sobre a biodiversidade das plantas."><span class="suggestion-icon">✳</span><span><strong>Explorar a natureza</strong><small>Conheça a biodiversidade ao redor</small></span><span class="suggestion-arrow">↗</span></button></div>
+        </div>
+      </section>
+      <section id="messages-view" class="messages-view" aria-live="polite" hidden></section>
+      <div id="notice" class="notice" role="status"></div>
+      <form id="composer" class="composer-wrap">
+        <div id="photo-preview" class="photo-preview" hidden><img id="preview-image" alt="Prévia da foto selecionada"><div><strong id="preview-name"></strong><span>Foto pronta para enviar</span></div><button id="remove-photo" type="button" class="icon-button" aria-label="Remover foto">×</button></div>
+        <div id="audio-preview" class="audio-preview" hidden><span class="audio-preview-icon">♫</span><div><strong id="audio-name"></strong><span id="audio-size"></span></div><button id="remove-audio" type="button" class="icon-button" aria-label="Remover áudio">×</button></div>
+        <div class="composer"><button id="attach-photo" class="attach-button" type="button" title="Adicionar uma foto" aria-label="Adicionar uma foto">＋</button><input id="photo-input" type="file" accept="image/jpeg,image/png,image/webp" hidden><button id="attach-audio" class="attach-button media-button" type="button" title="Enviar áudio" aria-label="Enviar áudio">♫</button><input id="audio-input" type="file" accept="audio/webm,audio/wav,audio/x-wav,audio/mpeg,audio/mp3,audio/mp4,audio/x-m4a,audio/ogg,audio/flac,audio/m4a" hidden><button id="record-audio" class="attach-button media-button" type="button" title="Gravar mensagem de voz" aria-label="Gravar mensagem de voz">🎙</button><textarea id="prompt-input" rows="1" maxlength="4000" placeholder="Pergunte, envie uma foto ou áudio..."></textarea><button id="send-button" class="send-button" type="submit" aria-label="Enviar mensagem">↑</button></div>
+        <div class="composer-footer"><span>As respostas da IA podem conter imprecisões. Confirme diagnósticos importantes com um especialista.</span><span>Foto até 5 MB · áudio até 2,5 MB</span></div>
+      </form>
+    </section>
+  </main>
+  <div id="mobile-scrim" class="mobile-scrim"></div>
+</body>
+</html>
