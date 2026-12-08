@@ -1,0 +1,6 @@
+[project]
+name = "assistente-plantas-ia"
+version = "0.1.0"
+description = "Assistente web de identificação e cuidados de plantas com fallback de IA."
+requires-python = ">=3.12"
+dependencies = ["openai>=1.68.0,<3.0.0"]
