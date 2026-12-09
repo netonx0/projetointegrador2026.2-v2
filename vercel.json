@@ -3,6 +3,10 @@
   "functions": {
     "api/index.py": {
       "maxDuration": 60
+    },
+    "api/admin/users.py": {
+      "maxDuration": 30
     }
   }
 }
+

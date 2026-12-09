@@ -15,12 +15,18 @@ Aplicação web responsiva para identificar plantas por foto, enviar gravações
 ```text
 assistente-plantas-ia/
 ├── api/
-│   └── index.py              # Configuração pública e endpoint de chat em Python
+│   ├── index.py              # Configuração pública e endpoint de chat em Python
+│   └── admin/users.py        # API administrativa privada
 ├── docs/
 │   ├── supabase.sql          # Banco, buckets e políticas (primeira configuração)
-│   └── audio-migration.sql   # Migração se você já instalou a versão anterior
+│   ├── audio-migration.sql   # Migração para acrescentar suporte a áudio
+│   ├── permissions-migration.sql # Corrige permissões em banco já configurado
+│   └── admin-setup.md        # Como habilitar o painel administrativo
 ├── public/
 │   ├── app.js                # Login, cadastro, histórico, upload e chat
+│   ├── admin.html            # Painel administrativo
+│   ├── admin.js              # Lista, busca, bloqueio e reativação de contas
+│   ├── admin.css             # Layout responsivo do painel
 │   ├── config.js             # Nome, marca e textos fáceis de alterar
 │   ├── index.html            # Estrutura acessível das telas
 │   └── styles.css            # Identidade visual responsiva
@@ -98,9 +104,9 @@ O projeto não inclui chaves privadas. A chave `sb_publishable_...` do Supabase 
 ## Publicar na Vercel
 
 1. Envie esta pasta para um repositório Git seu e importe o repositório na Vercel.
-2. Em **Project Settings → Environment Variables**, cadastre `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `GROK_API_KEY` e `OPENAI_API_KEY` para Preview e Production.
+2. Em **Project Settings → Environment Variables**, cadastre `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `GROK_API_KEY` e `OPENAI_API_KEY` para Preview e Production. Para habilitar o painel, configure também `ADMIN_EMAILS` e `SUPABASE_SECRET_KEY` seguindo `docs/admin-setup.md`.
 3. No painel do Supabase, adicione os domínios de preview e produção em **Authentication → URL Configuration → Redirect URLs**.
-4. Faça o deploy. A Vercel serve os arquivos de `public/` e executa `api/index.py` como função Python.
+4. Faça o deploy. A Vercel serve os arquivos de `public/` e executa as funções Python de `api/`.
 
 ## Configuração do Supabase
 
@@ -108,11 +114,15 @@ O script `docs/supabase.sql` cria `conversations`, `messages` e o bucket privado
 
 Se você já executou uma versão anterior de `supabase.sql`, rode apenas `docs/audio-migration.sql` para acrescentar o campo e o bucket de áudio. Não rode o script inicial novamente, pois as políticas dele são criadas uma única vez.
 
+Se o aplicativo mostrar `permission denied for table conversations`, rode `docs/permissions-migration.sql` no SQL Editor. Essa migração concede ao papel autenticado os privilégios necessários de tabela, mantendo o RLS para que cada pessoa acesse somente os próprios dados.
+
+O painel em `/admin.html` lista contas e permite bloquear ou reativar usuários. Consulte `docs/admin-setup.md` para configurá-lo. A permissão é conferida no servidor pela lista `ADMIN_EMAILS`; o nome de cadastro não concede acesso.
+
 No Supabase Auth, habilite cadastro por e-mail e senha. O nome e o telefone com DDD são guardados nos metadados do usuário no cadastro. Para um lançamento público, configure confirmação de e-mail e políticas de privacidade.
 
 ## IA, fallback e custos
 
-O Grok é chamado pela API compatível com Chat Completions da xAI. A resposta deve informar `answerable: false` quando não conseguir identificar ou responder com confiança; erros de API também levam ao fallback OpenAI. Essa indicação é uma decisão do modelo, então não equivale a uma garantia científica. Para áudio, a API OpenAI usa `gpt-transcribe` (configurável em `OPENAI_TRANSCRIPTION_MODEL`) e então manda a transcrição para a conversa.
+Antes de gerar uma resposta, a API verifica se a pergunta trata de plantas. Assuntos fora do escopo recebem uma explicação breve sobre o objetivo do assistente. Respostas em formato inesperado ou sem confiança não são exibidas como fatos; quando Grok não consegue responder, a API tenta OpenAI. Essas medidas reduzem respostas fora do tema e informações inventadas, mas modelos de IA ainda podem errar e não oferecem garantia científica. A checagem de escopo faz uma chamada extra ao modelo e pode aumentar o custo por pergunta. Para áudio, a API OpenAI usa `gpt-transcribe` (configurável em `OPENAI_TRANSCRIPTION_MODEL`) e então manda a transcrição para a conversa.
 
 **A API xAI/Grok não é automaticamente gratuita.** O plano gratuito do aplicativo Grok é separado da API; confira a tabela de preços e os créditos disponíveis na conta xAI antes de publicar. A API OpenAI também é cobrada por uso. Defina limites de orçamento nos painéis dos provedores.
 
@@ -131,3 +141,4 @@ As variáveis `GROK_MODEL` e `OPENAI_MODEL` permitem trocar os modelos sem edita
 ## Nome e logotipo provisórios
 
 Edite `public/config.js`: altere `brandName`, `tagline` e `logoMark`. O nome aparece nas telas e no título do navegador sem precisar procurar e substituir por todo o código. O desenho atual é um broto vetorial feito em CSS/SVG embutido e pode ser substituído por uma marca final.
+

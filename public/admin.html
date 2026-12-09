@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f8f3">
+  <meta name="description" content="Painel administrativo do Assistente de Plantas com IA.">
+  <title>Painel administrativo · Assistente de Plantas com IA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./admin.css">
+  <script src="./config.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./admin.js" defer></script>
+</head>
+<body>
+  <main class="admin-shell">
+    <header class="admin-header">
+      <a class="admin-brand" href="./" aria-label="Voltar ao assistente"><span class="brand-mark">🌱</span><span data-brand>Assistente de Plantas com IA</span></a>
+      <a class="back-link" href="./">← Voltar ao chat</a>
+    </header>
+    <section class="admin-heading">
+      <div><span class="eyebrow">ÁREA RESTRITA</span><h1>Painel administrativo</h1><p>Consulte contas e bloqueie ou reative o acesso quando necessário.</p></div>
+      <span class="secure-badge">● Acesso protegido</span>
+    </section>
+    <section class="admin-metrics" aria-label="Resumo dos usuários">
+      <article class="metric-card"><span>Usuários nesta página</span><strong id="metric-total">—</strong></article>
+      <article class="metric-card"><span>E-mails confirmados</span><strong id="metric-confirmed">—</strong></article>
+      <article class="metric-card"><span>Acesso bloqueado</span><strong id="metric-blocked">—</strong></article>
+    </section>
+    <section class="users-panel">
+      <div class="panel-toolbar"><div><h2>Usuários</h2><p id="page-label">Carregando lista…</p></div><label class="search-box"><span aria-hidden="true">⌕</span><input id="user-search" type="search" placeholder="Buscar nesta página" aria-label="Buscar usuários nesta página"></label></div>
+      <div id="admin-status" class="admin-status" role="status" aria-live="polite">Verificando seu acesso…</div>
+      <div class="table-scroll"><table><thead><tr><th>Usuário</th><th>Cadastro</th><th>Último acesso</th><th>Situação</th><th><span class="visually-hidden">Ação</span></th></tr></thead><tbody id="users-body"></tbody></table></div>
+      <div id="empty-state" class="empty-state" hidden>Nenhum usuário corresponde à busca nesta página.</div>
+      <nav class="pagination" aria-label="Paginação"><button id="prev-page" class="page-button" type="button" disabled>← Anterior</button><span id="page-number">Página 1</span><button id="next-page" class="page-button" type="button" disabled>Próxima →</button></nav>
+    </section>
+    <p class="admin-note">Bloquear e reativar são ações reversíveis. A exclusão de contas não está disponível neste painel.</p>
+  </main>
+</body>
+</html>
+

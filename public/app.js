@@ -55,6 +55,11 @@ function userLabel() { return state.user?.user_metadata?.full_name || state.user
 async function startApp() {
   showApp(); const name = userLabel(); $("user-name").textContent = name; $("welcome-name").textContent = name.split(" ")[0].toLocaleUpperCase("pt-BR");
   $("user-email").textContent = state.user.email || ""; $("user-avatar").textContent = (name[0] || "V").toLocaleUpperCase("pt-BR");
+  const adminLink = $("admin-link");
+  try {
+    const access = await fetch("/api/admin/users?check=1", { headers: { "Authorization": `Bearer ${state.session.access_token}` }, cache: "no-store" });
+    adminLink.hidden = !access.ok;
+  } catch { adminLink.hidden = true; }
   await loadConversations();
   if (state.currentId) await loadMessages(state.currentId); else showWelcome();
 }
@@ -255,3 +260,4 @@ $("prompt-input").addEventListener("keydown", e => { if(e.key === "Enter" && !e.
 document.querySelectorAll("[data-prompt]").forEach(button => button.addEventListener("click", () => { $("prompt-input").value=button.dataset.prompt; resizePrompt(); $("prompt-input").focus(); }));
 $("sidebar-open").addEventListener("click", () => { $("sidebar").classList.add("open"); $("mobile-scrim").classList.add("visible"); }); $("sidebar-close").addEventListener("click", closeMobileMenu); $("mobile-scrim").addEventListener("click", closeMobileMenu);
 setMode("login"); boot();
+

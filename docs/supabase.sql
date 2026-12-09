@@ -53,6 +53,12 @@ create policy "Users can add messages to their conversations"
 create policy "Users can delete their messages"
   on public.messages for delete using (auth.uid() = user_id);
 
+-- GRANTs dão acesso às tabelas ao cliente autenticado; as políticas RLS acima
+-- continuam limitando cada operação às linhas do próprio usuário.
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on public.conversations to authenticated;
+grant select, insert, delete on public.messages to authenticated;
+
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('plant-photos', 'plant-photos', false, 5242880, array['image/jpeg', 'image/png', 'image/webp'])
 on conflict (id) do update set
@@ -86,3 +92,4 @@ create policy "Users can view their own audio"
 create policy "Users can delete their own audio"
   on storage.objects for delete to authenticated
   using (bucket_id = 'plant-audios' and (storage.foldername(name))[1] = auth.uid()::text);
+

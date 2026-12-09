@@ -422,6 +422,19 @@ button:focus-visible,input:focus-visible,textarea:focus-visible {
   margin-top:auto
 }
 
+.admin-link {
+  display:block;
+  margin:0 0 10px;
+  padding:10px 12px;
+  border-radius:10px;
+  color:#234631;
+  background:#edf3e8;
+  font-size:13px;
+  font-weight:700;
+  text-decoration:none
+}
+.admin-link:hover { background:#e2ecda }
+
 .user-card {
   display:flex;
   align-items:center;
@@ -1340,3 +1353,4 @@ body { background: var(--paper); }
   .composer .media-button { width: 33px; height: 36px; font-size: 15px; }
   .composer .attach-button { width: 33px; height: 36px; }
 }
+
