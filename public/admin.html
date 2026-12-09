@@ -24,19 +24,32 @@
       <div><span class="eyebrow">ÁREA RESTRITA</span><h1>Painel administrativo</h1><p>Consulte contas e bloqueie ou reative o acesso quando necessário.</p></div>
       <span class="secure-badge">● Acesso protegido</span>
     </section>
-    <section class="admin-metrics" aria-label="Resumo dos usuários">
-      <article class="metric-card"><span>Usuários nesta página</span><strong id="metric-total">—</strong></article>
-      <article class="metric-card"><span>E-mails confirmados</span><strong id="metric-confirmed">—</strong></article>
-      <article class="metric-card"><span>Acesso bloqueado</span><strong id="metric-blocked">—</strong></article>
+    <section id="admin-login" class="login-panel" aria-labelledby="login-title">
+      <div class="login-copy"><span class="eyebrow">CONFIRMAÇÃO DE IDENTIDADE</span><h2 id="login-title">Entre novamente para continuar</h2><p>Use o e-mail e a senha da conta autorizada para administrar o aplicativo.</p></div>
+      <form id="admin-login-form" class="login-form">
+        <label for="admin-email">E-mail</label>
+        <input id="admin-email" name="email" type="email" autocomplete="username" required placeholder="voce@email.com">
+        <label for="admin-password">Senha</label>
+        <input id="admin-password" name="password" type="password" autocomplete="current-password" required placeholder="Sua senha">
+        <p id="login-status" class="admin-status" role="status" aria-live="polite">Preparando acesso seguro…</p>
+        <button id="admin-login-submit" class="login-submit" type="submit">Entrar no painel <span aria-hidden="true">↗</span></button>
+      </form>
     </section>
-    <section class="users-panel">
-      <div class="panel-toolbar"><div><h2>Usuários</h2><p id="page-label">Carregando lista…</p></div><label class="search-box"><span aria-hidden="true">⌕</span><input id="user-search" type="search" placeholder="Buscar nesta página" aria-label="Buscar usuários nesta página"></label></div>
-      <div id="admin-status" class="admin-status" role="status" aria-live="polite">Verificando seu acesso…</div>
-      <div class="table-scroll"><table><thead><tr><th>Usuário</th><th>Cadastro</th><th>Último acesso</th><th>Situação</th><th><span class="visually-hidden">Ação</span></th></tr></thead><tbody id="users-body"></tbody></table></div>
-      <div id="empty-state" class="empty-state" hidden>Nenhum usuário corresponde à busca nesta página.</div>
-      <nav class="pagination" aria-label="Paginação"><button id="prev-page" class="page-button" type="button" disabled>← Anterior</button><span id="page-number">Página 1</span><button id="next-page" class="page-button" type="button" disabled>Próxima →</button></nav>
-    </section>
-    <p class="admin-note">Bloquear e reativar são ações reversíveis. A exclusão de contas não está disponível neste painel.</p>
+    <div id="admin-console" hidden>
+      <section class="admin-metrics" aria-label="Resumo dos usuários">
+        <article class="metric-card"><span>Usuários nesta página</span><strong id="metric-total">—</strong></article>
+        <article class="metric-card"><span>E-mails confirmados</span><strong id="metric-confirmed">—</strong></article>
+        <article class="metric-card"><span>Acesso bloqueado</span><strong id="metric-blocked">—</strong></article>
+      </section>
+      <section class="users-panel">
+        <div class="panel-toolbar"><div><h2>Usuários</h2><p id="page-label">Carregando lista…</p></div><label class="search-box"><span aria-hidden="true">⌕</span><input id="user-search" type="search" placeholder="Buscar nesta página" aria-label="Buscar usuários nesta página"></label></div>
+        <div id="admin-status" class="admin-status" role="status" aria-live="polite">Carregando usuários…</div>
+        <div class="table-scroll"><table><thead><tr><th>Usuário</th><th>Cadastro</th><th>Último acesso</th><th>Situação</th><th><span class="visually-hidden">Ação</span></th></tr></thead><tbody id="users-body"></tbody></table></div>
+        <div id="empty-state" class="empty-state" hidden>Nenhum usuário corresponde à busca nesta página.</div>
+        <nav class="pagination" aria-label="Paginação"><button id="prev-page" class="page-button" type="button" disabled>← Anterior</button><span id="page-number">Página 1</span><button id="next-page" class="page-button" type="button" disabled>Próxima →</button></nav>
+      </section>
+      <p class="admin-note">Bloquear e reativar são ações reversíveis. A exclusão de contas não está disponível neste painel.</p>
+    </div>
   </main>
 </body>
 </html>
