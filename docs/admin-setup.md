@@ -14,9 +14,11 @@ Essa chave pode ignorar as regras RLS. Ela deve ficar somente nas variáveis de 
 
 Mantenha `SUPABASE_URL` e a chave publicável já usadas pelo aplicativo. Configure as variáveis para Production e, se quiser administrar ambientes de teste, também Preview.
 
-## 3. Publique as alterações
+## 3. Faça login novamente para abrir o painel
 
-Salve as variáveis na Vercel e faça um novo deploy do projeto. Entre no app com o e-mail configurado em `ADMIN_EMAILS`; o link **Painel administrativo** aparecerá no menu lateral. Se abrir `/admin.html` sem permissão, a API recusará a consulta.
+Ao abrir `/admin.html`, informe novamente o e-mail e a senha. O painel usa uma sessão separada, que não é reaproveitada do chat e não fica salva depois que a página é fechada ou recarregada. A API valida o e-mail contra `ADMIN_EMAILS`; só essa conta consegue ver a lista e gerenciar usuários. Outros e-mails recebem uma mensagem de acesso restrito.
+
+Depois de publicar uma alteração do código, faça um novo deploy da Vercel. A variável `ADMIN_EMAILS` continua sendo o controle de autorização no servidor; ocultar a tela de login não substitui essa validação.
 
 ## Segurança do painel
 
