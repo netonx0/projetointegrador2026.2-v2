@@ -3,6 +3,7 @@ let supabaseClient, accessToken, currentPage = 1, currentUsers = [], hasMore = f
 const perPage = 50;
 
 function status(message, kind = "") { const node = $("admin-status"); node.textContent = message; node.className = `admin-status ${kind}`.trim(); }
+function loginStatus(message, kind = "") { const node = $("login-status"); node.textContent = message; node.className = `admin-status ${kind}`.trim(); }
 function dateLabel(value) {
   if (!value) return "Nunca";
   const date = new Date(value);
@@ -69,22 +70,60 @@ async function updateUser(user, actionName, button) {
     await loadUsers();
   } catch (error) { button.disabled = false; status(error.message, "error"); }
 }
+async function submitAdminLogin(event) {
+  event.preventDefault();
+  const button = $("admin-login-submit");
+  button.disabled = true;
+  loginStatus("Verificando sua conta…");
+  try {
+    const { data, error } = await supabaseClient.auth.signInWithPassword({
+      email: $("admin-email").value.trim(),
+      password: $("admin-password").value
+    });
+    if (error || !data.session) throw new Error("E-mail ou senha inválidos.");
+    accessToken = data.session.access_token;
+    try {
+      await api("/api/admin/users?check=1");
+    } catch {
+      await supabaseClient.auth.signOut();
+      accessToken = null;
+      throw new Error("Este e-mail não tem autorização para administrar o aplicativo.");
+    }
+    $("admin-login").hidden = true;
+    $("admin-console").hidden = false;
+    $("admin-password").value = "";
+    await loadUsers();
+  } catch (error) {
+    loginStatus(error.message || "Não foi possível entrar no painel.", "error");
+    $("admin-password").value = "";
+  } finally {
+    button.disabled = false;
+  }
+}
 async function boot() {
   document.querySelectorAll("[data-brand]").forEach(el => el.textContent = window.APP_CONFIG?.brandName || "Assistente de Plantas com IA");
   try {
     const configResponse = await fetch("/api", { cache: "no-store" }); const config = await configResponse.json();
     if (!configResponse.ok) throw new Error("Não consegui conectar ao aplicativo.");
-    supabaseClient = window.supabase.createClient(config.supabase_url, config.supabase_public_key || config.supabase_publishable_key || config.supabase_anon_key, { auth: { persistSession: true, autoRefreshToken: true } });
-    const { data } = await supabaseClient.auth.getSession();
-    if (!data.session) { status("Entre no aplicativo com sua conta para continuar.", "error"); return; }
-    accessToken = data.session.access_token;
-    await api("/api/admin/users?check=1");
-    await loadUsers();
-  } catch (error) { status(error.message || "Acesso restrito à administração.", "error"); }
+    supabaseClient = window.supabase.createClient(config.supabase_url, config.supabase_public_key || config.supabase_publishable_key || config.supabase_anon_key, {
+      auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
+    });
+    loginStatus("Faça login novamente com o e-mail autorizado.");
+  } catch (error) { loginStatus(error.message || "Não consegui conectar ao aplicativo.", "error"); }
 }
 
+$("admin-login-form").addEventListener("submit", submitAdminLogin);
 $("user-search").addEventListener("input", renderUsers);
 $("prev-page").addEventListener("click", () => { if (currentPage > 1) { currentPage -= 1; loadUsers(); } });
 $("next-page").addEventListener("click", () => { if (hasMore) { currentPage += 1; loadUsers(); } });
+window.addEventListener("pageshow", async event => {
+  if (!event.persisted || !supabaseClient) return;
+  await supabaseClient.auth.signOut();
+  accessToken = null;
+  $("admin-console").hidden = true;
+  $("admin-login").hidden = false;
+  $("admin-login-form").reset();
+  loginStatus("Por segurança, entre novamente para abrir o painel.");
+});
 boot();
 
