@@ -110,8 +110,18 @@ class handler(BaseHTTPRequestHandler):
                 "banned_until": user.get("banned_until"),
             } for user in users]
             send_json(self, 200, {"is_admin": True, "users": safe_users, "page": page, "per_page": per_page, "has_more": len(users) == per_page})
-        except (HTTPError, URLError, TimeoutError, ValueError):
-            send_json(self, 502, {"error": "Não consegui carregar os usuários do Supabase Auth."})
+        except HTTPError as error:
+            # Keep enough of Supabase's response to diagnose a bad/missing server key,
+            # without returning request headers or credentials to the browser.
+            try:
+                detail = json.loads(error.read().decode("utf-8"))
+                message = detail.get("msg") or detail.get("message") or detail.get("error_description") or detail.get("error")
+            except (ValueError, UnicodeDecodeError):
+                message = None
+            safe_message = str(message)[:240] if message else "Resposta de erro do Supabase Auth."
+            send_json(self, 502, {"error": f"Supabase Auth respondeu HTTP {error.code}: {safe_message}"})
+        except (URLError, TimeoutError, ValueError):
+            send_json(self, 502, {"error": "Não foi possível conectar ao Supabase Auth para carregar os usuários."})
 
     def do_POST(self) -> None:  # noqa: N802
         admin = self._admin()
